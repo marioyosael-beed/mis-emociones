@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Página Web Interactiva</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            text-align: center;
+            padding: 50px;
+            transition: background-color 0.5s;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        textarea {
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            width: 80%;
+            max-width: 400px;
+        }
+
+        #mensaje {
+            margin-top: 20px;
+            font-size: 18px;
+            color: #666;
+        }
+
+        #contador {
+            margin-top: 10px;
+            font-size: 16px;
+            color: #999;
+        }
+
+        #imagen {
+            margin-top: 20px;
+            max-width: 300px;
+            display: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>¡emociones !</h1>
+    <p>escribe tu emocion actual.</p>
+    <textarea id="entrada" placeholder="Escribe un mensaje aquí" rows="4" cols="50"></textarea><br><br>
+    <button onclick="interactuar()">Haz clic aquí</button>
+    <div id="mensaje"></div>
+    <div id="contador">Clics: 0</div>
+    <img id="imagen" src="" alt="Imagen interactiva">
+
+    <script>
+        let contador = 0;
+        const colores = ['#f0f0f0', '#ffe4e1', '#e6e6fa', '#f0fff0', '#fffacd'];
+        const palabrasPositivas = ['feliz', 'alegría', 'sonrisa', 'bien', 'genial', 'amor', 'corazón', 'contento', 'emocionado', 'divertido', 'agradecido', 'gratitud', 'valiente', 'valentía', 'esperanza', 'paciencia', 'amistad', 'respeto', 'confianza'];
+        const palabrasNegativas = ['triste', 'llorar', 'lluvia', 'mal', 'terrible', 'enojo', 'ira', 'furioso', 'deprimido', 'solo'];
+        const mensajesEmpaticos = {
+            amor: ["El amor y el respeto hacen el mundo más amable.", "Los valores como la gratitud y la paciencia te acompañan.", "Compartir lo que sientes es un acto de cariño y confianza."],
+            felicidad: ["¡Qué alegría verte feliz! Sigue compartiendo tu energía.", "La felicidad nace de la gratitud y la actitud.", "Sigue cultivando amor propio y alegría en tu día."],
+            tristeza: ["Entiendo que estés triste, es bueno darte tiempo.", "Tu fortaleza crece con cada paso, no estás solo.", "La esperanza y la paciencia te ayudarán a seguir adelante."],
+            enojo: ["Es válido sentir ira, también puedes usarla para cambiar.", "La energía del enojo puede transformarse en acción positiva.", "Respira y recuerda tu valor para avanzar con calma."],
+            sorpresa: ["¡Wow, qué sorpresa! A veces lo inesperado trae oportunidades.", "Las sorpresas nos enseñan que la vida puede cambiar para bien.", "Aprovecha esa sensación y sigue con curiosidad."]
+        };
+        const frasesMotivadoras = {
+            amor: ["Tu generosidad y respeto inspiran a otros.", "Cultiva la gratitud y verás cómo crece tu bienestar.", "La amistad y el apoyo son valores poderosos."],
+            felicidad: ["Mantén esa luz interior, tu actitud es valiosa.", "La alegría compartida es una fuerza hermosa.", "Sigue confiando en ti y en tus pasos."],
+            tristeza: ["Cada día trae una nueva oportunidad para sanar.", "Tu paciencia y perseverancia te harán más fuerte.", "Permítete sentir y sigue creyendo en lo mejor."],
+            enojo: ["Canaliza tu energía en algo constructivo y significativo.", "Tu valor se muestra cuando manejas tu enojo con calma.", "Puedes usar esta emoción para defender lo que es justo."],
+            sorpresa: ["Sigue abierto a lo nuevo, ahí nacen grandes ideas.", "Las sorpresas te recuerdan que aún hay cosas por descubrir.", "Tu curiosidad es un valor que te lleva lejos."]
+        };
+        const imagenes = [
+            "https://images.pexels.com/photos/3171837/pexels-photo-3171837.jpeg?auto=compress&cs=tinysrgb&w=300&h=200&fit=crop",
+            "https://images.pexels.com/photos/317355/pexels-photo-317355.jpeg?auto=compress&cs=tinysrgb&w=300&h=200&fit=crop",
+            "https://images.pexels.com/photos/1323550/pexels-photo-1323550.jpeg?auto=compress&cs=tinysrgb&w=300&h=200&fit=crop",
+            "https://images.pexels.com/photos/317356/pexels-photo-317356.jpeg?auto=compress&cs=tinysrgb&w=300&h=200&fit=crop",
+            "https://images.pexels.com/photos/1323551/pexels-photo-1323551.jpeg?auto=compress&cs=tinysrgb&w=300&h=200&fit=crop"
+        ];
+        const imagenesFeliz = [
+            "https://images.pexels.com/photos/1236701/pexels-photo-1236701.jpeg?auto=compress&cs=tinysrgb&w=300&h=200&fit=crop",
+            "https://images.pexels.com/photos/1229861/pexels-photo-1229861.jpeg?auto=compress&cs=tinysrgb&w=300&h=200&fit=crop",
+            "https://images.pexels.com/photos/20787/pexels-photo.jpg?auto=compress&cs=tinysrgb&w=300&h=200&fit=crop",
+            "https://images.pexels.com/photos/1236702/pexels-photo-1236702.jpeg?auto=compress&cs=tinysrgb&w=300&h=200&fit=crop",
+            "https://images.pexels.com/photos/20788/pexels-photo.jpg?auto=compress&cs=tinysrgb&w=300&h=200&fit=crop"
+        ];
+        const imagenesTriste = [
+            "https://images.pexels.com/photos/1107717/pexels-photo-1107717.jpeg?auto=compress&cs=tinysrgb&w=300&h=200&fit=crop",
+            "https://images.pexels.com/photos/1034662/pexels-photo-1034662.jpeg?auto=compress&cs=tinysrgb&w=300&h=200&fit=crop",
+            "https://images.pexels.com/photos/1257100/pexels-photo-1257100.jpeg?auto=compress&cs=tinysrgb&w=300&h=200&fit=crop",
+            "https://images.pexels.com/photos/1107718/pexels-photo-1107718.jpeg?auto=compress&cs=tinysrgb&w=300&h=200&fit=crop",
+            "https://images.pexels.com/photos/1034663/pexels-photo-1034663.jpeg?auto=compress&cs=tinysrgb&w=300&h=200&fit=crop"
+        ];
+        const imagenesEnojado = [
+            "https://images.pexels.com/photos/1229356/pexels-photo-1229356.jpeg?auto=compress&cs=tinysrgb&w=300&h=200&fit=crop",
+            "https://images.pexels.com/photos/157601/pexels-photo-157601.jpeg?auto=compress&cs=tinysrgb&w=300&h=200&fit=crop",
+            "https://images.pexels.com/photos/157602/pexels-photo-157602.jpeg?auto=compress&cs=tinysrgb&w=300&h=200&fit=crop",
+            "https://images.pexels.com/photos/157603/pexels-photo-157603.jpeg?auto=compress&cs=tinysrgb&w=300&h=200&fit=crop",
+            "https://images.pexels.com/photos/1229357/pexels-photo-1229357.jpeg?auto=compress&cs=tinysrgb&w=300&h=200&fit=crop"
+        ];
+        const imagenesSorprendido = [
+            "https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?auto=compress&cs=tinysrgb&w=300&h=200&fit=crop",
+            "https://images.pexels.com/photos/1239304/pexels-photo-1239304.jpeg?auto=compress&cs=tinysrgb&w=300&h=200&fit=crop",
+            "https://images.pexels.com/photos/1239305/pexels-photo-1239305.jpeg?auto=compress&cs=tinysrgb&w=300&h=200&fit=crop",
+            "https://images.pexels.com/photos/1239306/pexels-photo-1239306.jpeg?auto=compress&cs=tinysrgb&w=300&h=200&fit=crop",
+            "https://images.pexels.com/photos/1239292/pexels-photo-1239292.jpeg?auto=compress&cs=tinysrgb&w=300&h=200&fit=crop"
+        ];
+
+        function interactuar() {
+            contador++;
+            document.getElementById('contador').textContent = `Clics: ${contador}`;
+
+            const entrada = document.getElementById('entrada').value;
+            const entradaLower = entrada.toLowerCase();
+            let positivas = 0;
+            let negativas = 0;
+            const palabras = entradaLower.split(' ');
+            for (let palabra of palabras) {
+                if (palabrasPositivas.includes(palabra)) positivas++;
+                if (palabrasNegativas.includes(palabra)) negativas++;
+            }
+            let imagenesSeleccionadas = imagenes; // default
+            let emocion = 'amor';
+            if (positivas > negativas) {
+                imagenesSeleccionadas = imagenesFeliz;
+                emocion = 'felicidad';
+            } else if (negativas > positivas) {
+                imagenesSeleccionadas = imagenesTriste;
+                emocion = 'tristeza';
+            } else if (entradaLower.includes('enojado') || entradaLower.includes('ira') || entradaLower.includes('furioso')) {
+                imagenesSeleccionadas = imagenesEnojado;
+                emocion = 'enojo';
+            } else if (entradaLower.includes('sorprendido') || entradaLower.includes('sorpresa') || entradaLower.includes('wow')) {
+                imagenesSeleccionadas = imagenesSorprendido;
+                emocion = 'sorpresa';
+            }
+            const mensajeEmpatico = mensajesEmpaticos[emocion][Math.floor(Math.random() * mensajesEmpaticos[emocion].length)];
+            const fraseMotivadora = frasesMotivadoras[emocion][Math.floor(Math.random() * frasesMotivadoras[emocion].length)];
+            const mensajeFinal = entrada ? `Tu mensaje: ${entrada}. ${mensajeEmpatico} ${fraseMotivadora}` : `${mensajeEmpatico} ${fraseMotivadora}`;
+            document.getElementById('mensaje').textContent = mensajeFinal;
+
+            // Cambiar color de fondo
+            const colorAleatorio = colores[Math.floor(Math.random() * colores.length)];
+            document.body.style.backgroundColor = colorAleatorio;
+
+            // Mostrar imagen aleatoria
+            const imagenAleatoria = imagenesSeleccionadas[Math.floor(Math.random() * imagenesSeleccionadas.length)];
+            const imgElement = document.getElementById('imagen');
+            imgElement.src = imagenAleatoria;
+            imgElement.style.display = 'block';
+            imgElement.onclick = function () {
+                alert(`¡Imagen de ${emocion}! ¿Te hace sentir mejor?`);
+            };
+        }
+    </script>
+</body>
+
+</html>
